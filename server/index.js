@@ -19,7 +19,7 @@ import {
 } from './db.js'
 import { requireAuth, signToken } from './auth.js'
 import { getServerMsg } from './messages.js'
-import { getUsdToUzsRate } from './rates.js'
+import { getAllBankRates, getUsdToUzsRate } from './rates.js'
 import {
   parsePositiveInt,
   sanitizeBalanceSheet,
@@ -82,7 +82,13 @@ export function createApp() {
     })
   })
 
-  // Live Exchange Rate (CBU.uz + DB cache)
+  // Live Exchange Rates (CBU.uz + DB cache): USD, EUR, RUB, KZT, JPY
+  app.get('/api/rates', async (req, res) => {
+    const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true'
+    const result = await getAllBankRates({ forceRefresh })
+    res.json(result)
+  })
+
   app.get('/api/rates/usd', async (req, res) => {
     const forceRefresh = req.query.refresh === '1' || req.query.refresh === 'true'
     const result = await getUsdToUzsRate({ forceRefresh })

@@ -106,6 +106,18 @@ export const TRANSLATIONS = {
     cbuTag: '(Орайлық банк)',
     refreshBtn: 'Жаңалаў',
     refreshRateTitle: 'Орайлық банк курсын жаңалаў',
+    bankRates: {
+      title: 'Орайлық банк валюта курслары',
+      subtitle: 'Өзбекстан Орайлық банкиниң рәсмий курслары (сўм есабында)',
+      datePrefix: 'Рәсмий курс сәнеси:',
+      names: {
+        USD: 'Доллар',
+        EUR: 'Евро',
+        RUB: 'Рубль',
+        KZT: 'Тенге',
+        JPY: 'Йен',
+      },
+    },
 
     // Notices
     notices: {
@@ -455,6 +467,18 @@ export const TRANSLATIONS = {
     cbuTag: '(Oraylıq bank)',
     refreshBtn: 'Jańalaw',
     refreshRateTitle: 'Oraylıq bank kursın jańalaw',
+    bankRates: {
+      title: 'Oraylıq bank valyuta kursları',
+      subtitle: 'Ózbekstan Oraylıq bankiniń rásmiy kursları (swm esabında)',
+      datePrefix: 'Rásmiy kurs sánesi:',
+      names: {
+        USD: 'Dollar',
+        EUR: 'Evro',
+        RUB: 'Rubl',
+        KZT: 'Tenge',
+        JPY: 'Yen',
+      },
+    },
 
     notices: {
       welcome: (name) => `Xosh keldińiz, ${name}! Server sinxronizaciyası qosıldı.`,
@@ -795,6 +819,18 @@ export const TRANSLATIONS = {
     cbuTag: '(Markaziy bank)',
     refreshBtn: 'Yangilash',
     refreshRateTitle: 'Markaziy bank kursini yangilash',
+    bankRates: {
+      title: 'Markaziy bank valyuta kurslari',
+      subtitle: 'O‘zbekiston Markaziy bankining rasmiy kurslari (so‘m hisobida)',
+      datePrefix: 'Rasmiy kurs sanasi:',
+      names: {
+        USD: 'Dollar',
+        EUR: 'Yevro',
+        RUB: 'Rubl',
+        KZT: 'Tenge',
+        JPY: 'Iyena',
+      },
+    },
 
     notices: {
       welcome: (name) => `Xush kelibsiz, ${name}! Server sinxronizatsiyasi yoqildi.`,
@@ -1135,6 +1171,18 @@ export const TRANSLATIONS = {
     cbuTag: '(Марказий банк)',
     refreshBtn: 'Янгилаш',
     refreshRateTitle: 'Марказий банк курсини янгилаш',
+    bankRates: {
+      title: 'Марказий банк валюта курслари',
+      subtitle: 'Ўзбекистон Марказий банкининг расмий курслари (сўм ҳисобида)',
+      datePrefix: 'Расмий курс санаси:',
+      names: {
+        USD: 'Доллар',
+        EUR: 'Евро',
+        RUB: 'Рубль',
+        KZT: 'Тенге',
+        JPY: 'Иена',
+      },
+    },
 
     notices: {
       welcome: (name) => `Хуш келибсиз, ${name}! Сервер синхронизацияси ёқилди.`,
@@ -1475,6 +1523,18 @@ export const TRANSLATIONS = {
     cbuTag: '(ЦБ РУз)',
     refreshBtn: 'Обновить',
     refreshRateTitle: 'Обновить курс Центрального банка',
+    bankRates: {
+      title: 'Курсы валют Центрального банка',
+      subtitle: 'Официальные курсы ЦБ РУз в узбекских сумах',
+      datePrefix: 'Дата официального курса:',
+      names: {
+        USD: 'Доллар',
+        EUR: 'Евро',
+        RUB: 'Рубль',
+        KZT: 'Тенге',
+        JPY: 'Иена',
+      },
+    },
 
     notices: {
       welcome: (name) => `Добро пожаловать, ${name}! Синхронизация с сервером включена.`,

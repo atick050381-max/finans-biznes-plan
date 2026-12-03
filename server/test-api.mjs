@@ -41,6 +41,15 @@ try {
   assert.equal(health.json.database, 'sqlite')
   assert.ok(health.json.counts.users >= 1)
 
+  // 1b. Bank exchange rates (USD, EUR, RUB, KZT, JPY)
+  const ratesRes = await req('/api/rates')
+  assert.equal(ratesRes.status, 200)
+  assert.deepEqual(
+    ratesRes.json.rates.map((r) => r.code),
+    ['USD', 'EUR', 'RUB', 'KZT', 'JPY'],
+  )
+  assert.ok(ratesRes.json.rates.every((r) => r.rate > 0))
+
   // 2. Unauthorized guard
   const unauth = await req('/api/projects')
   assert.equal(unauth.status, 401)

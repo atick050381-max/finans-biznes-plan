@@ -56,6 +56,10 @@ export function apiHealth() {
   return request('/api/health')
 }
 
+export function apiGetBankRates(refresh = false) {
+  return request(`/api/rates${refresh ? '?refresh=1' : ''}`)
+}
+
 export function apiGetUsdRate(refresh = false) {
   return request(`/api/rates/usd${refresh ? '?refresh=1' : ''}`)
 }

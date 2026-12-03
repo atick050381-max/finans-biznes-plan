@@ -20,10 +20,24 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import ExportBar from './ExportBar'
+import BankRatesStrip from './BankRatesStrip'
 import { formatCompactMoney, formatMoney, formatPercent, formatRatio } from '../utils/finance'
 import { useI18n } from '../i18n'
 
-export default function DashboardTab({ bpCalc, bsCalc, loanCalc, currency, onNavigate, exportPayload }) {
+export default function DashboardTab({
+  bpCalc,
+  bsCalc,
+  loanCalc,
+  currency,
+  onNavigate,
+  exportPayload,
+  bankRates,
+  ratesDate,
+  ratesSource,
+  rateRefreshing,
+  canRefreshRates,
+  onRefreshRates,
+}) {
   const { t, locale } = useI18n()
 
   const revenueBreakdown = [
@@ -65,6 +79,16 @@ export default function DashboardTab({ bpCalc, bsCalc, loanCalc, currency, onNav
           <ExportBar section="all" exportPayload={exportPayload} />
         </div>
       </div>
+
+      {/* Bank Exchange Rates Strip (USD, EUR, RUB, KZT, JPY) */}
+      <BankRatesStrip
+        rates={bankRates}
+        date={ratesDate}
+        source={ratesSource}
+        refreshing={rateRefreshing}
+        canRefresh={canRefreshRates}
+        onRefresh={onRefreshRates}
+      />
 
       {/* Consolidated KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

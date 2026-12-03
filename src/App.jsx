@@ -42,8 +42,8 @@ import {
   apiCreateSnapshot,
   apiDeleteProject,
   apiDeleteSnapshot,
+  apiGetBankRates,
   apiGetProject,
-  apiGetUsdRate,
   apiHealth,
   apiListProjects,
   apiMe,
@@ -52,6 +52,14 @@ import {
   getAuthToken,
   setAuthToken,
 } from './utils/api'
+
+const INITIAL_BANK_RATES = [
+  { code: 'USD', nominal: 1, rate: 12850, diff: 0, date: '' },
+  { code: 'EUR', nominal: 1, rate: 13100, diff: 0, date: '' },
+  { code: 'RUB', nominal: 1, rate: 145, diff: 0, date: '' },
+  { code: 'KZT', nominal: 1, rate: 26.5, diff: 0, date: '' },
+  { code: 'JPY', nominal: 1, rate: 75, diff: 0, date: '' },
+]
 
 const ACTIVE_PROJECT_KEY = 'finans_active_project_id_v1'
 
@@ -89,6 +97,8 @@ export default function App() {
   // Backend & Cloud State
   const [apiOnline, setApiOnline] = useState(false)
   const [dbProvider, setDbProvider] = useState('sqlite')
+  const [bankRates, setBankRates] = useState(INITIAL_BANK_RATES)
+  const [ratesDate, setRatesDate] = useState('')
   const [rateSource, setRateSource] = useState('default')
   const [rateRefreshing, setRateRefreshing] = useState(false)
   const [user, setUser] = useState(null)
@@ -156,13 +166,18 @@ export default function App() {
         if (health?.database) setDbProvider(health.database)
 
         try {
-          const rateInfo = await apiGetUsdRate(false)
-          if (!cancelled && rateInfo?.rate) {
-            setRateSource(rateInfo.source || 'default')
-            setState((prev) => ({ ...prev, exchangeRate: rateInfo.rate }))
+          const ratesInfo = await apiGetBankRates(false)
+          if (!cancelled && Array.isArray(ratesInfo?.rates) && ratesInfo.rates.length > 0) {
+            setBankRates(ratesInfo.rates)
+            setRatesDate(ratesInfo.date || '')
+            setRateSource(ratesInfo.source || 'default')
+            const usd = ratesInfo.rates.find((r) => r.code === 'USD')
+            if (usd?.rate) {
+              setState((prev) => ({ ...prev, exchangeRate: Math.round(usd.rate) }))
+            }
           }
         } catch {
-          // Keep default rate
+          // Keep default rates
         }
 
         if (getAuthToken()) {
@@ -362,11 +377,17 @@ export default function App() {
     if (rateRefreshing || !apiOnline) return
     setRateRefreshing(true)
     try {
-      const info = await apiGetUsdRate(true)
-      if (info?.rate) {
+      const info = await apiGetBankRates(true)
+      if (Array.isArray(info?.rates) && info.rates.length > 0) {
+        setBankRates(info.rates)
+        setRatesDate(info.date || '')
         setRateSource(info.source || 'default')
-        setState((prev) => ({ ...prev, exchangeRate: info.rate }))
-        showNotice(t.notices.rateUpdated(info.rate.toLocaleString('ru-RU')))
+        const usd = info.rates.find((r) => r.code === 'USD')
+        if (usd?.rate) {
+          const roundedUsd = Math.round(usd.rate)
+          setState((prev) => ({ ...prev, exchangeRate: roundedUsd }))
+          showNotice(t.notices.rateUpdated(roundedUsd.toLocaleString('ru-RU')))
+        }
       }
     } catch {
       showNotice(t.notices.rateError)
@@ -639,6 +660,12 @@ export default function App() {
             currency={state.currency}
             onNavigate={(tabId) => setState((prev) => ({ ...prev, activeTab: tabId }))}
             exportPayload={exportPayload}
+            bankRates={bankRates}
+            ratesDate={ratesDate}
+            ratesSource={rateSource}
+            rateRefreshing={rateRefreshing}
+            canRefreshRates={apiOnline}
+            onRefreshRates={handleRefreshRate}
           />
         )}
 
