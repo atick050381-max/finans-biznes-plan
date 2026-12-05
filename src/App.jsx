@@ -7,7 +7,7 @@ import {
   RotateCcw,
   Trash2,
   Database,
-  Building2,
+  Landmark,
   Cloud,
   CloudOff,
   FolderKanban,
@@ -16,8 +16,9 @@ import {
   Check,
   Loader2,
   BookmarkPlus,
-  Newspaper,
+  Gavel,
   Phone,
+  Clock,
 } from 'lucide-react'
 import DashboardTab from './components/DashboardTab'
 import BusinessPlanTab from './components/BusinessPlanTab'
@@ -86,12 +87,21 @@ function saveActiveProjectId(id) {
   }
 }
 
+function formatStripRate(val) {
+  const num = Number(val)
+  if (!Number.isFinite(num)) return '—'
+  return new Intl.NumberFormat('ru-RU', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num)
+}
+
 const TAB_DEFS = [
   { id: 'dashboard', icon: LayoutDashboard },
   { id: 'business', icon: TrendingUp },
   { id: 'balance', icon: Scale },
   { id: 'loan', icon: CreditCard },
-  { id: 'news', icon: Newspaper },
+  { id: 'news', icon: Gavel },
 ]
 
 export default function App() {
@@ -458,121 +468,186 @@ export default function App() {
     [bpCalc, bsCalc, loanCalc, state.currency, state.companyName, locale],
   )
 
+  const dbLabel =
+    dbProvider === 'postgresql' ? 'PostgreSQL' : dbProvider === 'turso' ? 'Turso' : 'SQLite'
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FA] text-[#0F2342]">
-      {/* Corporate Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0F2342] text-white shadow-xs">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0D9468] to-[#059669] shadow-sm">
-              <Building2 className="h-5 w-5 text-white" />
+    <div className="min-h-screen flex flex-col bg-[#F7F9FB] text-[#191C1E]">
+      {/* Stitch Row 1: Ink-Navy Live Currency Ticker (#001028) */}
+      <div className="bg-[#001028] text-white border-b border-[#0F2544]">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 overflow-x-auto no-scrollbar sm:px-6">
+          <div className="flex items-center gap-5 shrink-0">
+            <div className="flex items-center gap-2">
+              <span
+                role="status"
+                aria-label="Live rate"
+                className="inline-block h-2 w-2 rounded-full bg-[#006C4A] ring-2 ring-[#68DBA9]/40"
+              />
+              <span className="text-xs font-semibold text-[#D6E3FF]">CBU.UZ:</span>
             </div>
-            <div>
-              <h1 className="text-sm font-extrabold tracking-tight sm:text-base leading-tight">
-                {t.appTitle}
-              </h1>
-              <p className="text-[11px] text-[#94A3B8] hidden lg:block">{t.appSubtitle}</p>
-            </div>
+
+            {bankRates.map((r) => {
+              const diff = Number(r.diff) || 0
+              return (
+                <div key={r.code} className="flex items-center gap-1.5 text-xs">
+                  <span className="font-semibold text-white">{r.code}</span>
+                  <span className="font-mono text-[13px] font-medium text-white tabular-nums">
+                    {formatStripRate(r.rate)}
+                  </span>
+                  {diff !== 0 && (
+                    <span
+                      className={`font-mono text-[12px] font-medium tabular-nums ${
+                        diff > 0 ? 'text-[#68DBA9]' : 'text-[#FFB4AB]'
+                      }`}
+                    >
+                      {diff > 0 ? '+' : ''}
+                      {diff.toFixed(2)}
+                    </span>
+                  )}
+                </div>
+              )
+            })}
           </div>
 
-          {/* Right Controls: Language/Script + Currency + Cloud Auth/Projects + Demo + Clear */}
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Language & Script Switcher */}
-            <LanguageSwitcher />
+          <div className="hidden md:flex items-center gap-1.5 shrink-0 text-[#D6E3FF]">
+            <Clock className="h-3.5 w-3.5" />
+            <span className="font-mono text-[12px] tabular-nums">
+              {ratesDate || new Date().toLocaleDateString('ru-RU')}
+            </span>
+          </div>
+        </div>
+      </div>
 
-            {/* Currency Switcher */}
-            <div
-              className="inline-flex items-center rounded-xl border border-white/15 bg-white/8 p-0.5 text-xs font-bold"
-              title={`1 USD = ${state.exchangeRate.toLocaleString('ru-RU')} UZS`}
-            >
-              <button
-                type="button"
-                onClick={() => handleCurrencyChange('UZS')}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 transition cursor-pointer ${
-                  state.currency === 'UZS'
-                    ? 'bg-[#0D9468] text-white shadow-xs'
-                    : 'text-[#CBD5E1] hover:text-white'
-                }`}
-              >
-                {t.currencyUzsLabel}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleCurrencyChange('USD')}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 transition cursor-pointer ${
-                  state.currency === 'USD'
-                    ? 'bg-[#0D9468] text-white shadow-xs'
-                    : 'text-[#CBD5E1] hover:text-white'
-                }`}
-              >
-                {t.currencyUsdLabel}
-              </button>
+      {/* Stitch Row 2 & 3: Portal Header (#0F2544) + Crisp White Underline Tabs */}
+      <header className="sticky top-0 z-30 shadow-[0_1px_2px_rgba(0,16,40,0.06)]">
+        <div className="bg-[#0F2544] text-white">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+            {/* Brand Identity */}
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#006C4A] text-white">
+                <Landmark className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="truncate text-[16px] font-bold tracking-tight text-white leading-tight sm:text-[18px]">
+                  {t.appTitle}
+                </h1>
+                <p className="truncate text-[12px] text-[#D6E3FF] hidden sm:block">
+                  Qaraqalpaqstan FinHub · {t.appSubtitle}
+                </p>
+              </div>
             </div>
 
-            {/* Auth / Cloud Projects Button */}
-            {user ? (
-              <div className="flex items-center gap-1.5">
+            {/* Right Controls */}
+            <div className="flex flex-wrap items-center gap-2">
+              <LanguageSwitcher />
+
+              {/* Currency Switcher */}
+              <div
+                className="inline-flex items-center rounded-lg border border-white/15 bg-[#001028]/45 p-0.5 text-xs font-semibold"
+                title={`1 USD = ${state.exchangeRate.toLocaleString('ru-RU')} UZS`}
+              >
                 <button
                   type="button"
-                  onClick={() => setProjectsModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#34D399]/35 bg-[#0D9468]/20 px-3 py-2 text-xs font-semibold text-[#A7F3D0] transition hover:bg-[#0D9468]/35 cursor-pointer"
-                  title={t.projectsBtnTitle}
+                  onClick={() => handleCurrencyChange('UZS')}
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1.5 transition duration-150 cursor-pointer ${
+                    state.currency === 'UZS'
+                      ? 'bg-[#006C4A] text-white'
+                      : 'text-[#D6E3FF] hover:text-white'
+                  }`}
                 >
-                  <FolderKanban className="h-3.5 w-3.5" />
-                  <span>
-                    {t.projectsBtn} ({projects.length})
-                  </span>
+                  {t.currencyUzsLabel}
                 </button>
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center rounded-xl border border-white/15 bg-white/8 p-2 text-[#CBD5E1] transition hover:bg-white/15 hover:text-white cursor-pointer"
-                  title={`${user.fullName} — ${t.logoutTitle}`}
+                  onClick={() => handleCurrencyChange('USD')}
+                  className={`whitespace-nowrap rounded-md px-2.5 py-1.5 transition duration-150 cursor-pointer ${
+                    state.currency === 'USD'
+                      ? 'bg-[#006C4A] text-white'
+                      : 'text-[#D6E3FF] hover:text-white'
+                  }`}
                 >
-                  <LogOut className="h-3.5 w-3.5" />
+                  {t.currencyUsdLabel}
                 </button>
               </div>
-            ) : (
+
+              {/* Auth / Cloud Projects */}
+              {user ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setProjectsModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#68DBA9]/35 bg-[#005049]/50 px-3 py-2 text-xs font-semibold text-[#BEFFDC] transition duration-150 hover:bg-[#006C4A] hover:text-white cursor-pointer"
+                    title={t.projectsBtnTitle}
+                  >
+                    <FolderKanban className="h-3.5 w-3.5" />
+                    <span>
+                      {t.projectsBtn} ({projects.length})
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex items-center rounded-lg border border-white/15 bg-white/8 p-2 text-[#D6E3FF] transition duration-150 hover:bg-white/15 hover:text-white cursor-pointer"
+                    title={`${user.fullName} — ${t.logoutTitle}`}
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-[#D6E3FF] transition duration-150 hover:bg-white/20 hover:text-white cursor-pointer"
+                  title={t.loginServerTitle}
+                >
+                  <Cloud className="h-3.5 w-3.5 text-[#68DBA9]" />
+                  <span>{t.loginServer}</span>
+                </button>
+              )}
+
+              {/* Demo & Clear */}
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(true)}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#34D399]/40 bg-[#0D9468]/20 px-3 py-2 text-xs font-semibold text-[#A7F3D0] transition hover:bg-[#0D9468] hover:text-white cursor-pointer"
-                title={t.loginServerTitle}
+                onClick={handleLoadDemo}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/15 bg-white/8 px-2.5 py-2 text-xs font-semibold text-[#D6E3FF] transition duration-150 hover:bg-white/15 hover:text-white cursor-pointer"
+                title={t.demoBtnTitle}
               >
-                <Cloud className="h-3.5 w-3.5" />
-                <span>{t.loginServer}</span>
+                <RotateCcw className="h-3.5 w-3.5 text-[#68DBA9]" />
+                <span className="hidden xl:inline">{t.demoBtn}</span>
               </button>
-            )}
 
-            {/* Load Demo */}
-            <button
-              type="button"
-              onClick={handleLoadDemo}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-white/15 bg-white/8 px-3 py-2 text-xs font-semibold text-[#E2E8F0] transition hover:bg-white/15 cursor-pointer"
-              title={t.demoBtnTitle}
-            >
-              <RotateCcw className="h-3.5 w-3.5 text-[#34D399]" />
-              <span className="hidden xl:inline">{t.demoBtn}</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleClearAll}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#FFB4AB]/35 bg-[#BA1A1A]/20 px-2.5 py-2 text-xs font-semibold text-[#FFDAD6] transition duration-150 hover:bg-[#BA1A1A] hover:text-white cursor-pointer"
+                title={t.clearBtnTitle}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t.clearBtn}</span>
+              </button>
 
-            {/* Clear Button */}
-            <button
-              type="button"
-              onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#FCA5A5]/30 bg-[#DC2626]/15 px-3 py-2 text-xs font-semibold text-[#FECACA] transition hover:bg-[#DC2626] hover:text-white cursor-pointer"
-              title={t.clearBtnTitle}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>{t.clearBtn}</span>
-            </button>
+              {/* Signature Stitch Emerald Phone CTA */}
+              <a
+                href={CONTACT_PHONE_HREF}
+                className="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-[#006C4A] px-3.5 py-2 text-xs font-semibold text-white transition duration-150 hover:bg-[#005049]"
+                title={CONTACT_PHONE_DISPLAY}
+              >
+                <Phone className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden md:inline font-mono text-[13px] tabular-nums">
+                  {CONTACT_PHONE_DISPLAY}
+                </span>
+              </a>
+            </div>
           </div>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="border-t border-white/10 bg-[#132B4E]">
+        {/* Stitch White Underline Navigation Tabs */}
+        <nav
+          aria-label={t.navAria}
+          className="bg-white border-b border-[#C4C6CF]"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
-            <nav className="flex gap-1 overflow-x-auto py-1.5" aria-label={t.navAria}>
+            <div role="tablist" className="flex items-center gap-1 overflow-x-auto no-scrollbar">
               {TAB_DEFS.map((tab) => {
                 const Icon = tab.icon
                 const active = state.activeTab === tab.id
@@ -581,28 +656,32 @@ export default function App() {
                   <button
                     key={tab.id}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => setState((prev) => ({ ...prev, activeTab: tab.id }))}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer sm:text-[13px] ${
+                    className={`shrink-0 inline-flex items-center gap-2 px-4 py-3.5 border-b-2 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 cursor-pointer sm:text-[14px] ${
                       active
-                        ? 'bg-white text-[#0F2342] shadow-xs'
-                        : 'text-[#CBD5E1] hover:bg-white/10 hover:text-white'
+                        ? 'border-[#0F2544] text-[#0F2544]'
+                        : 'border-transparent text-[#44474E] hover:text-[#191C1E]'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${active ? 'text-[#0D9468]' : 'text-[#94A3B8]'}`} />
+                    <Icon
+                      className={`h-4 w-4 ${active ? 'text-[#006C4A]' : 'text-[#74777E]'}`}
+                    />
                     <span className="hidden sm:inline">{tabCopy.label}</span>
                     <span className="sm:hidden">{tabCopy.short}</span>
                     {tab.id === 'balance' && !bsCalc.isEmpty && !bsCalc.isBalanced && (
                       <span
-                        className="h-2 w-2 rounded-full bg-[#EF4444]"
+                        className="h-2 w-2 rounded-full bg-[#BA1A1A]"
                         title={t.unbalancedDotTitle}
                       />
                     )}
                   </button>
                 )
               })}
-            </nav>
+            </div>
           </div>
-        </div>
+        </nav>
       </header>
 
       {/* Running News Ticker (Бегущая строка) */}
@@ -610,10 +689,10 @@ export default function App() {
 
       {/* Active Cloud Project Strip (when signed in) */}
       {user && (
-        <div className="border-b border-[#E2E8F0] bg-white">
+        <div className="border-b border-[#C4C6CF]/70 bg-[#F2F4F6]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="rounded-md bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-bold text-[#17345E]">
+              <span className="rounded-md bg-[#0F2544] px-2.5 py-0.5 text-[11px] font-semibold text-white">
                 {t.activeProjectBadge}
               </span>
               <input
@@ -621,7 +700,7 @@ export default function App() {
                 value={state.companyName}
                 onChange={(e) => setState((prev) => ({ ...prev, companyName: e.target.value }))}
                 aria-label={t.projectNameAria}
-                className="w-56 rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs font-bold text-[#0F2342] transition hover:border-[#DCE3EE] focus:border-[#0D9468] focus:bg-white focus:outline-none sm:w-72"
+                className="w-56 rounded-lg border border-transparent bg-transparent px-2 py-1 text-xs font-bold text-[#0F2544] transition hover:border-[#C4C6CF] focus:border-[#006C4A] focus:bg-white focus:outline-none sm:w-72"
               />
             </div>
 
@@ -630,27 +709,27 @@ export default function App() {
                 type="button"
                 onClick={() => handleSaveSnapshot()}
                 disabled={cloudBusy}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#DCE3EE] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-semibold text-[#17345E] transition hover:bg-[#EFF6FF] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C4C6CF] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F2544] transition hover:bg-[#ECEEF0] cursor-pointer"
               >
-                <BookmarkPlus className="h-3.5 w-3.5 text-[#0D9468]" />
+                <BookmarkPlus className="h-3.5 w-3.5 text-[#006C4A]" />
                 <span>{t.saveSnapshotBtn}</span>
               </button>
 
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold">
                 {syncStatus === 'saving' ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0D9468]" />
-                    <span className="text-[#475569]">{t.syncSaving}</span>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#006C4A]" />
+                    <span className="text-[#44474E]">{t.syncSaving}</span>
                   </>
                 ) : syncStatus === 'saved' ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-[#059669]" />
-                    <span className="text-[#059669]">{t.syncSaved}</span>
+                    <Check className="h-3.5 w-3.5 text-[#006C4A]" />
+                    <span className="text-[#006C4A]">{t.syncSaved}</span>
                   </>
                 ) : syncStatus === 'error' ? (
                   <>
-                    <CloudOff className="h-3.5 w-3.5 text-[#DC2626]" />
-                    <span className="text-[#DC2626]">{t.syncError}</span>
+                    <CloudOff className="h-3.5 w-3.5 text-[#BA1A1A]" />
+                    <span className="text-[#BA1A1A]">{t.syncError}</span>
                   </>
                 ) : null}
               </span>
@@ -720,43 +799,44 @@ export default function App() {
         {state.activeTab === 'news' && <NewsHubTab />}
       </main>
 
-      {/* Corporate Footer with API & Exchange Rate status */}
-      <footer className="border-t border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 text-xs text-[#64748B] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      {/* Stitch Clean Footer */}
+      <footer className="mt-8 border-t border-[#C4C6CF] bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-[#44474E] sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-wrap items-center gap-3">
+            <span className="font-semibold text-[#0F2544]">© 2026 Qaraqalpaqstan FinHub</span>
+            <span className="hidden sm:inline text-[#C4C6CF]">|</span>
             <span className="inline-flex items-center gap-1.5">
               <span
-                className={`h-2 w-2 rounded-full ${apiOnline ? 'bg-[#059669]' : 'bg-[#94A3B8]'}`}
+                className={`h-2 w-2 rounded-full ${apiOnline ? 'bg-[#006C4A]' : 'bg-[#74777E]'}`}
               />
               <span>
                 {apiOnline
                   ? user
-                    ? `${t.apiRunning.replace('SQLite', dbProvider === 'postgresql' ? 'PostgreSQL' : dbProvider === 'turso' ? 'Turso' : 'SQLite')} · ${user.email}`
-                    : t.apiConnected.replace('SQLite', dbProvider === 'postgresql' ? 'PostgreSQL' : dbProvider === 'turso' ? 'Turso' : 'SQLite')
+                    ? `${t.apiRunning.replace('SQLite', dbLabel)} · ${user.email}`
+                    : t.apiConnected.replace('SQLite', dbLabel)
                   : t.localMode}
               </span>
             </span>
-            <span className="hidden sm:inline text-[#CBD5E1]">|</span>
+            <span className="hidden sm:inline text-[#C4C6CF]">|</span>
             <span className="inline-flex items-center gap-1">
-              <Database className="h-3.5 w-3.5 text-[#0D9468]" />
+              <Database className="h-3.5 w-3.5 text-[#006C4A]" />
               <span>{t.autoSaveOn}</span>
             </span>
-            <span className="hidden sm:inline text-[#CBD5E1]">|</span>
-            <a
-              href={CONTACT_PHONE_HREF}
-              className="inline-flex items-center gap-1.5 font-bold text-[#0F2342] transition hover:text-[#0D9468] tabular-nums"
-            >
-              <Phone className="h-3.5 w-3.5 text-[#0D9468]" />
-              <span>{CONTACT_PHONE_DISPLAY}</span>
-            </a>
           </div>
 
-          <div className="flex items-center gap-2 tabular-nums">
-            <span>
-              {t.exchangeRateLabel}{' '}
-              <strong>1 USD = {state.exchangeRate.toLocaleString('ru-RU')} UZS</strong>
+          <div className="flex flex-wrap items-center gap-3 tabular-nums">
+            <a
+              href={CONTACT_PHONE_HREF}
+              className="inline-flex items-center gap-1.5 font-mono text-[13px] font-medium text-[#0F2544] transition hover:text-[#006C4A]"
+            >
+              <Phone className="h-3.5 w-3.5 text-[#006C4A]" />
+              <span>{CONTACT_PHONE_DISPLAY}</span>
+            </a>
+            <span className="hidden sm:inline text-[#C4C6CF]">|</span>
+            <span className="font-mono text-[12px]">
+              1 USD = <strong className="text-[#0F2544]">{state.exchangeRate.toLocaleString('ru-RU')} UZS</strong>
               {rateSource === 'cbu.uz' && (
-                <span className="ml-1 text-[10px] text-[#059669]">{t.cbuTag}</span>
+                <span className="ml-1 font-sans text-[11px] font-semibold text-[#006C4A]">{t.cbuTag}</span>
               )}
             </span>
             {apiOnline && (
@@ -764,10 +844,10 @@ export default function App() {
                 type="button"
                 onClick={handleRefreshRate}
                 disabled={rateRefreshing}
-                className="inline-flex items-center gap-1 rounded-md border border-[#DCE3EE] px-2 py-0.5 text-[11px] font-semibold text-[#17345E] transition hover:bg-[#F1F5F9] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#C4C6CF] bg-[#F2F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#0F2544] transition hover:bg-[#ECEEF0] cursor-pointer"
                 title={t.refreshRateTitle}
               >
-                <RefreshCw className={`h-3 w-3 ${rateRefreshing ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3 w-3 text-[#006C4A] ${rateRefreshing ? 'animate-spin' : ''}`} />
                 <span>{t.refreshBtn}</span>
               </button>
             )}
@@ -808,7 +888,7 @@ export default function App() {
 
       {/* Toast Notification */}
       {notice && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#0F2342] px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/10">
+        <div className="fixed bottom-5 right-5 z-50 rounded-xl bg-[#001028] px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/10">
           {notice}
         </div>
       )}

@@ -289,36 +289,36 @@ export default function BusinessPlanTab({ data, calc, currency, onChange, export
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-                    <Line
-                      type="monotone"
-                      dataKey="cumRevenue"
-                      name={t.bp.lineCumRev}
-                      stroke="#0D9468"
-                      strokeWidth={2.75}
-                      dot={{ r: 3.5, fill: '#0D9468' }}
-                      activeDot={{ r: 5 }}
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="cumTotalOutflow"
-                      name={t.bp.lineCumOutflow}
-                      stroke="#0F2342"
-                      strokeWidth={2.5}
-                      strokeDasharray="6 3"
-                      dot={{ r: 3.5, fill: '#0F2342' }}
-                      activeDot={{ r: 5 }}
-                      isAnimationActive={false}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="cumNetCashFlow"
-                      name={t.bp.lineCumCash}
-                      stroke="#2563EB"
-                      strokeWidth={2}
-                      dot={false}
-                      isAnimationActive={false}
-                    />
+                      <Line
+                        type="monotone"
+                        dataKey="cumRevenue"
+                        name={t.bp.lineCumRev}
+                        stroke="#006C4A"
+                        strokeWidth={2.75}
+                        dot={{ r: 3.5, fill: '#006C4A' }}
+                        activeDot={{ r: 5 }}
+                        isAnimationActive={false}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="cumTotalOutflow"
+                        name={t.bp.lineCumOutflow}
+                        stroke="#0F2544"
+                        strokeWidth={2.5}
+                        strokeDasharray="6 3"
+                        dot={{ r: 3.5, fill: '#0F2544' }}
+                        activeDot={{ r: 5 }}
+                        isAnimationActive={false}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="cumNetCashFlow"
+                        name={t.bp.lineCumCash}
+                        stroke="#005049"
+                        strokeWidth={2}
+                        dot={false}
+                        isAnimationActive={false}
+                      />
                     <ReferenceLine y={0} stroke="#94A3B8" strokeDasharray="2 2" />
                   </LineChart>
                 ) : (

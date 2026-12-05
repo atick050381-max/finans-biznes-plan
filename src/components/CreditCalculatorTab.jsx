@@ -204,13 +204,13 @@ export default function CreditCalculatorTab({ data, calc, currency, onChange, ex
                 {principalShare.toFixed(1)}% / {interestShare.toFixed(1)}%
               </span>
             </div>
-            <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+            <div className="flex h-3.5 w-full overflow-hidden rounded-full bg-[#F2F4F6]">
               <div
-                className="bg-[#0F2342] transition-all duration-300"
+                className="bg-[#0F2544] transition-all duration-300"
                 style={{ width: `${principalShare}%` }}
               />
               <div
-                className="bg-[#0D9468] transition-all duration-300"
+                className="bg-[#006C4A] transition-all duration-300"
                 style={{ width: `${interestShare}%` }}
               />
             </div>
@@ -251,7 +251,7 @@ export default function CreditCalculatorTab({ data, calc, currency, onChange, ex
             ) : (
               <div className="fin-scroll max-h-[430px] overflow-auto">
                 <table className="w-full min-w-[600px] border-collapse text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0F2342] text-white">
+                  <thead className="sticky top-0 z-10 bg-[#0F2544] text-white">
                     <tr>
                       <th className="px-4 py-3 font-semibold">{t.loan.colMonth}</th>
                       <th className="px-4 py-3 text-right font-semibold">{t.loan.colPayment}</th>
@@ -260,7 +260,7 @@ export default function CreditCalculatorTab({ data, calc, currency, onChange, ex
                       <th className="px-4 py-3 text-right font-semibold">{t.loan.colBalance}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF2F6] tabular-nums">
+                  <tbody className="divide-y divide-[#ECEEF0] font-mono tabular-nums">
                     {calc.schedule.map((row) => (
                       <tr
                         key={row.month}

@@ -6,14 +6,14 @@ import { useI18n } from '../i18n'
 
 function StatusBadge({ status }) {
   const styles = {
-    good: 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]',
-    medium: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
-    risk: 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]',
-    neutral: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]',
+    good: 'bg-[#BEFFDC] text-[#003825] border-[#006C4A]/20',
+    medium: 'bg-[#F2F4F6] text-[#0F2544] border-[#C4C6CF]',
+    risk: 'bg-[#FFDAD6] text-[#93000A] border-[#BA1A1A]/20',
+    neutral: 'bg-[#F2F4F6] text-[#44474E] border-[#C4C6CF]',
   }
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+      className={`inline-flex shrink-0 items-center rounded-full border px-3 py-0.5 text-[12px] font-semibold ${
         styles[status.level] || styles.neutral
       }`}
     >
@@ -101,13 +101,13 @@ export default function BalanceSheetTab({ data, calc, currency, onChange, export
       {/* Two-column Interactive Balance Form */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* ASSETS */}
-        <section className="flex flex-col rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(15,35,66,0.04)] overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#0F2342] px-5 py-3.5 text-white">
+        <section className="flex flex-col rounded-2xl border border-[#C4C6CF] bg-white overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#C4C6CF] bg-[#0F2544] px-5 py-3.5 text-white">
             <div>
               <h3 className="text-sm font-bold tracking-wide uppercase">{t.bs.assetsHeader}</h3>
-              <p className="text-[11px] text-[#94A3B8]">{t.bs.assetsSub}</p>
+              <p className="text-[11px] text-[#D6E3FF]">{t.bs.assetsSub}</p>
             </div>
-            <span className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-bold tabular-nums">
+            <span className="rounded-lg bg-white/12 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums">
               {formatMoney(calc.totalAssets, currency, locale)}
             </span>
           </div>
@@ -162,13 +162,13 @@ export default function BalanceSheetTab({ data, calc, currency, onChange, export
         </section>
 
         {/* PASSIVES */}
-        <section className="flex flex-col rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(15,35,66,0.04)] overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#E2E8F0] bg-[#0D9468] px-5 py-3.5 text-white">
+        <section className="flex flex-col rounded-2xl border border-[#C4C6CF] bg-white overflow-hidden">
+          <div className="flex items-center justify-between border-b border-[#C4C6CF] bg-[#006C4A] px-5 py-3.5 text-white">
             <div>
               <h3 className="text-sm font-bold tracking-wide uppercase">{t.bs.passivesHeader}</h3>
-              <p className="text-[11px] text-[#D1FAE5]">{t.bs.passivesSub}</p>
+              <p className="text-[11px] text-[#BEFFDC]">{t.bs.passivesSub}</p>
             </div>
-            <span className="rounded-lg bg-white/15 px-2.5 py-1 text-xs font-bold tabular-nums">
+            <span className="rounded-lg bg-white/15 px-2.5 py-1 font-mono text-xs font-semibold tabular-nums">
               {formatMoney(calc.totalPassives, currency, locale)}
             </span>
           </div>

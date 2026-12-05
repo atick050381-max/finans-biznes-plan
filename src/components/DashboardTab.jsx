@@ -43,21 +43,21 @@ export default function DashboardTab({
   const { t, locale } = useI18n()
 
   const revenueBreakdown = [
-    { name: t.dash.chartRevenue, value: Math.round(bpCalc.monthlyRevenue), color: '#0D9468' },
-    { name: t.dash.chartFixed, value: Math.round(bpCalc.fixedCosts), color: '#17345E' },
-    { name: t.dash.chartVariable, value: Math.round(bpCalc.variableCosts), color: '#3B6BA5' },
-    { name: t.dash.chartTax, value: Math.round(bpCalc.monthlyTax), color: '#D97706' },
+    { name: t.dash.chartRevenue, value: Math.round(bpCalc.monthlyRevenue), color: '#006C4A' },
+    { name: t.dash.chartFixed, value: Math.round(bpCalc.fixedCosts), color: '#0F2544' },
+    { name: t.dash.chartVariable, value: Math.round(bpCalc.variableCosts), color: '#005049' },
+    { name: t.dash.chartTax, value: Math.round(bpCalc.monthlyTax), color: '#74777E' },
     {
       name: t.dash.chartNetProfit,
       value: Math.round(bpCalc.monthlyNetProfit),
-      color: bpCalc.monthlyNetProfit >= 0 ? '#059669' : '#DC2626',
+      color: bpCalc.monthlyNetProfit >= 0 ? '#006C4A' : '#BA1A1A',
     },
   ]
 
   const balanceCompare = [
-    { name: t.dash.chartAssets, value: Math.round(bsCalc.totalAssets), color: '#0F2342' },
-    { name: t.dash.chartEquity, value: Math.round(bsCalc.equity), color: '#0D9468' },
-    { name: t.dash.chartTotalDebt, value: Math.round(bsCalc.totalDebt), color: '#64748B' },
+    { name: t.dash.chartAssets, value: Math.round(bsCalc.totalAssets), color: '#0F2544' },
+    { name: t.dash.chartEquity, value: Math.round(bsCalc.equity), color: '#006C4A' },
+    { name: t.dash.chartTotalDebt, value: Math.round(bsCalc.totalDebt), color: '#74777E' },
   ]
 
   const debtCoverage =
@@ -67,17 +67,17 @@ export default function DashboardTab({
 
   return (
     <div className="space-y-6">
-      {/* Executive Header */}
-      <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-r from-[#0F2342] via-[#132D54] to-[#0E3B43] p-6 text-white shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      {/* Executive Header (Stitch Deep Navy-to-Teal Gradient) */}
+      <div className="flex flex-col gap-3 rounded-2xl bg-gradient-to-br from-[#0F2544] to-[#005049] p-6 text-white shadow-md sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#A7F3D0]">
+          <span className="inline-flex items-center rounded-full bg-[#002B27] px-3 py-1 text-[11px] font-semibold text-[#89F5E7]">
             {t.dash.badge}
           </span>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight">{t.dash.title}</h2>
-          <p className="mt-1 text-sm text-[#CBD5E1]">{t.dash.subtitle}</p>
+          <h2 className="mt-2.5 text-[22px] font-bold tracking-[-0.2px] sm:text-[26px]">{t.dash.title}</h2>
+          <p className="mt-1 text-[14px] text-[#D6E3FF]">{t.dash.subtitle}</p>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
-          <span className="text-[11px] font-medium text-[#94A3B8]">{t.dash.fullReportLabel}</span>
+          <span className="text-[11px] font-semibold text-[#D6E3FF]">{t.dash.fullReportLabel}</span>
           <ExportBar section="all" exportPayload={exportPayload} />
         </div>
       </div>
@@ -95,31 +95,31 @@ export default function DashboardTab({
       {/* Advertising Web-Banner & Interactive Slider */}
       <AdBannerSlider onOpenNews={() => onNavigate('news')} />
 
-      {/* Consolidated KPI Cards */}
+      {/* Consolidated KPI Cards (Stitch Hairline Border & Monospace Figures) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {/* Card 1: Net Profit & ROI */}
         <button
           type="button"
           onClick={() => onNavigate('business')}
-          className="group text-left rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,35,66,0.04)] transition hover:border-[#0D9468]/50 hover:shadow-md cursor-pointer"
+          className="group text-left rounded-2xl border border-[#C4C6CF] bg-white p-5 transition-colors duration-150 hover:border-[#006C4A] cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#059669]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#BEFFDC] text-[#003825]">
               <TrendingUp className="h-4.5 w-4.5" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-[#94A3B8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#059669]" />
+            <ArrowUpRight className="h-4 w-4 text-[#74777E] transition group-hover:text-[#006C4A]" />
           </div>
-          <div className="mt-3 text-xs font-semibold text-[#64748B]">{t.dash.monthlyNetProfit}</div>
+          <div className="mt-3 text-[12px] font-semibold text-[#44474E]">{t.dash.monthlyNetProfit}</div>
           <div
-            className={`mt-1 text-2xl font-extrabold tracking-tight tabular-nums ${
-              bpCalc.monthlyNetProfit >= 0 ? 'text-[#059669]' : 'text-[#DC2626]'
+            className={`mt-1 font-mono text-[20px] font-semibold tracking-tight tabular-nums ${
+              bpCalc.monthlyNetProfit >= 0 ? 'text-[#006C4A]' : 'text-[#BA1A1A]'
             }`}
           >
             {formatMoney(bpCalc.monthlyNetProfit, currency, locale)}
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-[#F1F5F9] pt-2 text-xs text-[#64748B] tabular-nums">
+          <div className="mt-2.5 flex items-center justify-between border-t border-[#ECEEF0] pt-2 text-[12px] text-[#44474E] tabular-nums">
             <span>{t.dash.annualRoi}</span>
-            <strong className="text-[#0F2342]">{formatPercent(bpCalc.roiPercent)}</strong>
+            <strong className="font-mono text-[#0F2544]">{formatPercent(bpCalc.roiPercent)}</strong>
           </div>
         </button>
 
@@ -127,21 +127,21 @@ export default function DashboardTab({
         <button
           type="button"
           onClick={() => onNavigate('business')}
-          className="group text-left rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,35,66,0.04)] transition hover:border-[#17345E]/40 hover:shadow-md cursor-pointer"
+          className="group text-left rounded-2xl border border-[#C4C6CF] bg-white p-5 transition-colors duration-150 hover:border-[#0F2544] cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#17345E]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2F4F6] text-[#0F2544]">
               <Clock className="h-4.5 w-4.5" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-[#94A3B8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F2342]" />
+            <ArrowUpRight className="h-4 w-4 text-[#74777E] transition group-hover:text-[#0F2544]" />
           </div>
-          <div className="mt-3 text-xs font-semibold text-[#64748B]">{t.dash.paybackPeriod}</div>
-          <div className="mt-1 text-2xl font-extrabold tracking-tight text-[#0F2342] tabular-nums">
+          <div className="mt-3 text-[12px] font-semibold text-[#44474E]">{t.dash.paybackPeriod}</div>
+          <div className="mt-1 font-mono text-[20px] font-semibold tracking-tight text-[#0F2544] tabular-nums">
             {bpCalc.paybackMonths !== null ? `${bpCalc.paybackMonths.toFixed(1)} ${t.monthWord}` : t.dash.notRecoverable}
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-[#F1F5F9] pt-2 text-xs text-[#64748B] tabular-nums">
+          <div className="mt-2.5 flex items-center justify-between border-t border-[#ECEEF0] pt-2 text-[12px] text-[#44474E] tabular-nums">
             <span>{t.dash.breakEvenShort}</span>
-            <strong className="text-[#0F2342]">
+            <strong className="font-mono text-[#0F2544]">
               {bpCalc.breakEvenRevenue !== null ? formatCompactMoney(bpCalc.breakEvenRevenue, currency, locale) : '—'}
             </strong>
           </div>
@@ -151,27 +151,27 @@ export default function DashboardTab({
         <button
           type="button"
           onClick={() => onNavigate('balance')}
-          className="group text-left rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,35,66,0.04)] transition hover:border-[#17345E]/40 hover:shadow-md cursor-pointer"
+          className="group text-left rounded-2xl border border-[#C4C6CF] bg-white p-5 transition-colors duration-150 hover:border-[#0F2544] cursor-pointer"
         >
           <div className="flex items-center justify-between">
             <div
               className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                 bsCalc.isBalanced
-                  ? 'bg-[#ECFDF5] text-[#059669]'
+                  ? 'bg-[#BEFFDC] text-[#003825]'
                   : bsCalc.isEmpty
-                    ? 'bg-[#F1F5F9] text-[#64748B]'
-                    : 'bg-[#FEF2F2] text-[#DC2626]'
+                    ? 'bg-[#F2F4F6] text-[#44474E]'
+                    : 'bg-[#FFDAD6] text-[#93000A]'
               }`}
             >
               <Scale className="h-4.5 w-4.5" />
             </div>
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                 bsCalc.isBalanced
-                  ? 'bg-[#ECFDF5] text-[#065F46]'
+                  ? 'bg-[#BEFFDC] text-[#003825]'
                   : bsCalc.isEmpty
-                    ? 'bg-[#F1F5F9] text-[#64748B]'
-                    : 'bg-[#FEF2F2] text-[#991B1B]'
+                    ? 'bg-[#F2F4F6] text-[#44474E]'
+                    : 'bg-[#FFDAD6] text-[#93000A]'
               }`}
             >
               {bsCalc.isBalanced ? (
@@ -187,13 +187,13 @@ export default function DashboardTab({
               )}
             </span>
           </div>
-          <div className="mt-3 text-xs font-semibold text-[#64748B]">{t.dash.balanceAssets}</div>
-          <div className="mt-1 text-2xl font-extrabold tracking-tight text-[#0F2342] tabular-nums">
+          <div className="mt-3 text-[12px] font-semibold text-[#44474E]">{t.dash.balanceAssets}</div>
+          <div className="mt-1 font-mono text-[20px] font-semibold tracking-tight text-[#0F2544] tabular-nums">
             {formatMoney(bsCalc.totalAssets, currency, locale)}
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-[#F1F5F9] pt-2 text-xs text-[#64748B] tabular-nums">
+          <div className="mt-2.5 flex items-center justify-between border-t border-[#ECEEF0] pt-2 text-[12px] text-[#44474E] tabular-nums">
             <span>{t.dash.ratiosShort}</span>
-            <strong className="text-[#0F2342]">
+            <strong className="font-mono text-[#0F2544]">
               {formatRatio(bsCalc.currentRatio)} ·{' '}
               {bsCalc.autonomyRatio !== null ? `${Math.round(bsCalc.autonomyRatio * 100)}%` : '—'}
             </strong>
@@ -204,21 +204,21 @@ export default function DashboardTab({
         <button
           type="button"
           onClick={() => onNavigate('loan')}
-          className="group text-left rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,35,66,0.04)] transition hover:border-[#17345E]/40 hover:shadow-md cursor-pointer"
+          className="group text-left rounded-2xl border border-[#C4C6CF] bg-white p-5 transition-colors duration-150 hover:border-[#0F2544] cursor-pointer"
         >
           <div className="flex items-center justify-between">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F2F4F6] text-[#0F2544]">
               <CreditCard className="h-4.5 w-4.5" />
             </div>
-            <ArrowUpRight className="h-4 w-4 text-[#94A3B8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0F2342]" />
+            <ArrowUpRight className="h-4 w-4 text-[#74777E] transition group-hover:text-[#0F2544]" />
           </div>
-          <div className="mt-3 text-xs font-semibold text-[#64748B]">{t.dash.avgLoanPayment}</div>
-          <div className="mt-1 text-2xl font-extrabold tracking-tight text-[#0F2342] tabular-nums">
+          <div className="mt-3 text-[12px] font-semibold text-[#44474E]">{t.dash.avgLoanPayment}</div>
+          <div className="mt-1 font-mono text-[20px] font-semibold tracking-tight text-[#0F2544] tabular-nums">
             {formatMoney(loanCalc.averageMonthlyPayment, currency, locale)}
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-[#F1F5F9] pt-2 text-xs text-[#64748B] tabular-nums">
+          <div className="mt-2.5 flex items-center justify-between border-t border-[#ECEEF0] pt-2 text-[12px] text-[#44474E] tabular-nums">
             <span>{t.dash.totalRepayShort}</span>
-            <strong className="text-[#0F2342]">{formatCompactMoney(loanCalc.totalPayment, currency, locale)}</strong>
+            <strong className="font-mono text-[#0F2544]">{formatCompactMoney(loanCalc.totalPayment, currency, locale)}</strong>
           </div>
         </button>
       </div>

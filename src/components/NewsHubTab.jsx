@@ -1,8 +1,5 @@
 import { useMemo, useState } from 'react'
 import {
-  Newspaper,
-  Landmark,
-  Award,
   Search,
   ExternalLink,
   ChevronDown,
@@ -10,23 +7,23 @@ import {
   Phone,
   Megaphone,
   CheckCircle2,
+  Calendar,
 } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { CONTACT_PHONE_HREF, getHubData } from '../data/businessHubData'
 
-const CAT_STYLES = {
-  decree: {
-    badge: 'bg-[#EFF6FF] text-[#17345E] border-[#BFDBFE]',
-    icon: Landmark,
-  },
-  incentive: {
-    badge: 'bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]',
-    icon: Award,
-  },
-  tax: {
-    badge: 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]',
-    icon: Newspaper,
-  },
+const OFFICIAL_PORTALS = [
+  { href: 'https://lex.uz', title: 'Lex.uz — Нызамшылық базасы', latn: 'Lex.uz — Nızamshılıq bazası', uz: 'Lex.uz — Qonunchilik bazasi', ru: 'Lex.uz — База законодательства' },
+  { href: 'https://soliq.uz', title: 'Soliq.uz — Салық комитети', latn: 'Soliq.uz — Salıq komiteti', uz: 'Soliq.uz — Soliq qo‘mitasi', ru: 'Soliq.uz — Налоговый комитет' },
+  { href: 'https://cbu.uz', title: 'CBU.uz — Орайлық банк', latn: 'CBU.uz — Oraylıq bank', uz: 'CBU.uz — Markaziy bank', ru: 'CBU.uz — Центральный банк' },
+]
+
+const PORTALS_TITLE = {
+  'kaa-cyrl': 'Пайдалы рәсмий дәреклер',
+  'kaa-latn': 'Paydalı rásmiy derekler',
+  'uz-latn': 'Foydali rasmiy manbalar',
+  'uz-cyrl': 'Фойдали расмий манбалар',
+  ru: 'Полезные официальные ресурсы',
 }
 
 export default function NewsHubTab() {
@@ -57,146 +54,196 @@ export default function NewsHubTab() {
     { id: 'tax', label: hub.newsHub.catLabels.tax },
   ]
 
+  const getPortalLabel = (p) => {
+    if (locale === 'ru') return p.ru
+    if (locale === 'uz-latn') return p.uz
+    if (locale === 'kaa-latn') return p.latn
+    return p.title
+  }
+
   return (
     <div className="space-y-6">
-      {/* Section Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-[#0F2342]">{hub.newsHub.title}</h2>
-          <p className="mt-0.5 text-sm text-[#64748B]">{hub.newsHub.subtitle}</p>
+      {/* Stitch Top Hub Header: Title + Subtitle + Right-Aligned Searchbar */}
+      <section className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="flex max-w-2xl flex-col gap-1.5">
+          <h2 className="text-[24px] font-bold tracking-[-0.3px] text-[#0F2544] leading-tight sm:text-[28px]">
+            {hub.newsHub.title}
+          </h2>
+          <p className="text-[14px] leading-[21px] text-[#44474E]">
+            {hub.newsHub.subtitle}
+          </p>
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full sm:w-80">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#94A3B8]" />
+        {/* Stitch Searchbar Component */}
+        <div className="relative flex w-full shrink-0 items-center rounded-xl border border-[#C4C6CF] bg-white transition-colors duration-150 focus-within:border-[#0F2544] focus-within:ring-1 focus-within:ring-[#0F2544] lg:w-96">
           <input
-            type="text"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={hub.newsHub.searchPlaceholder}
-            className="w-full rounded-xl border border-[#DCE3EE] bg-white py-2 pl-9 pr-3 text-xs text-[#0F2342] outline-none focus:border-[#0D9468] focus:ring-4 focus:ring-[#0D9468]/15"
+            aria-label={hub.newsHub.searchPlaceholder}
+            className="w-full border-0 bg-transparent py-2.5 pl-4 pr-11 text-[14px] text-[#191C1E] placeholder:text-[#44474E] outline-none"
           />
+          <Search className="pointer-events-none absolute right-3.5 h-4.5 w-4.5 text-[#44474E]" />
         </div>
-      </div>
+      </section>
 
-      {/* Category Filter Pills */}
-      <div className="flex flex-wrap gap-2">
-        {filters.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            onClick={() => setActiveCat(f.id)}
-            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
-              activeCat === f.id
-                ? 'bg-[#0F2342] text-white shadow-xs'
-                : 'border border-[#E2E8F0] bg-white text-[#475569] hover:border-[#CBD5E1] hover:text-[#0F2342]'
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      {/* Stitch Category Filter Pills Row */}
+      <section className="flex flex-wrap items-center gap-2">
+        {filters.map((f) => {
+          const active = activeCat === f.id
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setActiveCat(f.id)}
+              className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-[13px] font-semibold transition-colors duration-150 cursor-pointer sm:px-5 sm:py-2.5 sm:text-[14px] ${
+                active
+                  ? 'bg-[#0F2544] text-white'
+                  : 'border border-[#C4C6CF] bg-white text-[#44474E] hover:bg-[#F2F4F6] hover:text-[#191C1E]'
+              }`}
+            >
+              {f.label}
+            </button>
+          )
+        })}
+      </section>
 
-      {/* Content + Ad Sidebar */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Cards List */}
-        <div className="space-y-4 lg:col-span-8">
+      {/* Stitch 2-Column Layout: 8 cols Feed + 4 cols Sticky Sidebar */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left Feed (8 cols) */}
+        <div className="flex flex-col gap-4 lg:col-span-8">
           {filtered.length === 0 ? (
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-10 text-center text-sm text-[#64748B]">
+            <div className="rounded-2xl border border-[#C4C6CF] bg-white p-10 text-center text-sm text-[#44474E]">
               {hub.newsHub.emptySearch}
             </div>
           ) : (
             filtered.map((item) => {
-              const style = CAT_STYLES[item.category] || CAT_STYLES.tax
-              const Icon = style.icon
               const isOpen = expandedId === item.id
+              const isIncentive = item.category === 'incentive'
 
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-[0_1px_3px_rgba(15,35,66,0.04)] transition hover:border-[#CBD5E1]"
+                  className="flex flex-col gap-4 rounded-2xl border border-[#C4C6CF] bg-white p-5 sm:p-6"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <header className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${style.badge}`}
+                        className={`rounded-full px-3 py-1 text-[12px] font-semibold ${
+                          isIncentive
+                            ? 'bg-[#BEFFDC] text-[#003825]'
+                            : 'bg-[#E6E8EA] text-[#0F2544]'
+                        }`}
                       >
-                        <Icon className="h-3 w-3" />
-                        <span>{hub.newsHub.catLabels[item.category]}</span>
+                        {hub.newsHub.catLabels[item.category]}
                       </span>
-                      <span className="rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-extrabold text-[#0F2342]">
+                      <span className="rounded-lg bg-[#F2F4F6] px-2.5 py-1 font-mono text-[13px] font-medium text-[#0F2544] tabular-nums">
                         {item.docNumber}
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-[#64748B] tabular-nums">
-                      {item.date}
-                    </span>
+                    <div className="flex items-center gap-1.5 text-[#44474E]">
+                      <Calendar className="h-3.5 w-3.5" />
+                      <span className="font-mono text-[12px] tabular-nums">{item.date}</span>
+                    </div>
+                  </header>
+
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="text-[17px] font-bold leading-[24px] text-[#191C1E] sm:text-[18px]">
+                      {item.title}
+                    </h3>
+                    <p className="text-[14px] leading-[21px] text-[#44474E]">
+                      {item.summary}
+                    </p>
                   </div>
 
-                  <h3 className="mt-3 text-base font-bold text-[#0F2342] leading-snug">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#475569] sm:text-[13px]">
-                    {item.summary}
-                  </p>
-
+                  {/* Stitch Tonal Checklist Panel */}
                   {isOpen && (
-                    <div className="mt-4 rounded-xl border border-[#EDF2F7] bg-[#F8FAFC] p-4 space-y-2.5">
+                    <div className="flex flex-col gap-2.5 rounded-xl bg-[#F2F4F6] p-4">
                       {item.details.map((bullet, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-xs text-[#334155] leading-relaxed">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0D9468]" />
-                          <span>{bullet}</span>
+                        <div key={idx} className="flex items-start gap-2.5">
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#006C4A]" />
+                          <span className="text-[14px] leading-[21px] text-[#191C1E]">{bullet}</span>
                         </div>
                       ))}
                     </div>
                   )}
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3">
+                  <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ECEEF0] pt-3">
                     <button
                       type="button"
+                      aria-expanded={isOpen}
                       onClick={() => setExpandedId(isOpen ? null : item.id)}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#17345E] transition hover:text-[#0D9468] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#F2F4F6] px-3 py-1.5 text-[12px] font-semibold text-[#0F2544] transition-colors duration-150 hover:bg-[#ECEEF0] cursor-pointer"
                     >
+                      {isOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                       <span>{isOpen ? hub.newsHub.hideDetails : hub.newsHub.moreDetails}</span>
-                      {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
                     </button>
 
                     <a
                       href={item.sourceUrl}
                       target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#059669] hover:underline"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#006C4A] transition-colors duration-150 hover:text-[#005049]"
                     >
                       <span>{hub.newsHub.sourceLink}</span>
-                      <ExternalLink className="h-3 w-3" />
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </a>
-                  </div>
+                  </footer>
                 </article>
               )
             })
           )}
         </div>
 
-        {/* Sticky Advertising Web-Banner Sidebar */}
-        <aside className="space-y-4 lg:col-span-4">
-          <div className="sticky top-36 rounded-2xl bg-gradient-to-br from-[#0F2342] via-[#132D54] to-[#0E3B43] p-5 text-white shadow-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-extrabold text-[#A7F3D0]">
-              <Megaphone className="h-3 w-3" />
-              <span>{hub.adBadge}</span>
-            </span>
-            <h3 className="mt-3 text-base font-extrabold leading-snug">
-              {hub.newsHub.adSideTitle}
-            </h3>
-            <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
-              {hub.newsHub.adSideText}
-            </p>
+        {/* Stitch Right Sticky Sidebar (4 cols) */}
+        <aside className="flex flex-col gap-4 lg:col-span-4 lg:sticky lg:top-36">
+          {/* Deep Navy-to-Teal Gradient Sticky Advertising Card */}
+          <div className="flex flex-col gap-4 rounded-2xl bg-gradient-to-br from-[#0F2544] to-[#005049] p-6 text-white shadow-lg">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-full bg-[#002B27] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#89F5E7]">
+                {hub.adBadge}
+              </span>
+              <Megaphone className="h-5 w-5 text-[#89F5E7]" />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <h3 className="text-[18px] font-semibold leading-[24px] text-white">
+                {hub.newsHub.adSideTitle}
+              </h3>
+              <p className="text-[14px] leading-[21px] text-[#D6E3FF]">
+                {hub.newsHub.adSideText}
+              </p>
+            </div>
+
             <a
               href={CONTACT_PHONE_HREF}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0D9468] px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#059669] tabular-nums"
+              className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#006C4A] px-5 py-3.5 text-[14px] font-semibold text-white shadow-md transition-colors duration-150 hover:bg-[#003825] tabular-nums"
             >
-              <Phone className="h-3.5 w-3.5" />
-              <span>{hub.newsHub.adSideBtn}</span>
+              <Phone className="h-4 w-4" />
+              <span className="font-mono text-[13px]">{hub.newsHub.adSideBtn}</span>
             </a>
+          </div>
+
+          {/* Stitch Useful Official Portals Card */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#C4C6CF] bg-white p-4">
+            <h3 className="text-[15px] font-semibold text-[#0F2544]">
+              {PORTALS_TITLE[locale] || PORTALS_TITLE['kaa-cyrl']}
+            </h3>
+            <div className="flex flex-col gap-2">
+              {OFFICIAL_PORTALS.map((portal) => (
+                <a
+                  key={portal.href}
+                  href={portal.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-lg bg-[#F2F4F6] p-2.5 text-[13px] font-medium text-[#191C1E] transition-colors duration-150 hover:bg-[#ECEEF0]"
+                >
+                  <span>{getPortalLabel(portal)}</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[#44474E]" />
+                </a>
+              ))}
+            </div>
           </div>
         </aside>
       </div>

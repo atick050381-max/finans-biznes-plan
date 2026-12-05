@@ -61,16 +61,16 @@ export default function NumberField({
 
   const focusRing =
     accent === 'emerald'
-      ? 'focus:border-[#0D9468] focus:ring-[#0D9468]/15'
-      : 'focus:border-[#17345E] focus:ring-[#17345E]/15'
+      ? 'focus:border-[#006C4A] focus:ring-[#006C4A]/15'
+      : 'focus:border-[#0F2544] focus:ring-[#0F2544]/15'
 
   return (
     <div className="space-y-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="text-[13px] font-medium text-[#1E293B]">
+        <label htmlFor={id} className="text-[13px] font-semibold text-[#191C1E]">
           {label}
         </label>
-        {hint && <span className="text-[11px] text-[#64748B] truncate">{hint}</span>}
+        {hint && <span className="text-[11px] text-[#44474E] truncate">{hint}</span>}
       </div>
       <div className="relative flex items-center">
         <input
@@ -83,10 +83,10 @@ export default function NumberField({
           onBlur={handleBlur}
           placeholder="0"
           step={step}
-          className={`w-full rounded-xl border border-[#DCE3EE] bg-white px-3.5 py-2.5 pr-16 text-[14px] font-semibold text-[#0F2342] tabular-nums transition-all outline-none placeholder:text-[#94A3B8] hover:border-[#B6C4D9] focus:ring-4 ${focusRing}`}
+          className={`w-full rounded-xl border border-[#C4C6CF] bg-white px-3.5 py-2.5 pr-16 font-mono text-[14px] font-medium text-[#0F2544] tabular-nums transition-colors duration-150 outline-none placeholder:text-[#74777E] hover:border-[#74777E] focus:ring-2 ${focusRing}`}
         />
         {suffix && (
-          <span className="pointer-events-none absolute right-3 rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+          <span className="pointer-events-none absolute right-2.5 rounded-md bg-[#F2F4F6] px-2 py-0.5 font-mono text-[11px] font-medium text-[#44474E]">
             {suffix}
           </span>
         )}

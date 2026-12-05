@@ -26,8 +26,8 @@ export default function ExportBar({ section, exportPayload, compact = false }) {
       <button
         type="button"
         onClick={handleExcel}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-[#D4E6DF] bg-[#ECFDF5] text-[#065F46] font-semibold transition hover:bg-[#D1FAE5] active:scale-[0.98] cursor-pointer ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-xs'
+        className={`inline-flex items-center gap-1.5 rounded-lg bg-[#BEFFDC] text-[#003825] font-semibold transition-colors duration-150 hover:bg-[#006C4A] hover:text-white cursor-pointer ${
+          compact ? 'px-2.5 py-1.5 text-[12px]' : 'px-3 py-2 text-[12px]'
         }`}
         title={t.exportExcelTitle}
       >
@@ -38,8 +38,8 @@ export default function ExportBar({ section, exportPayload, compact = false }) {
       <button
         type="button"
         onClick={handleCsv}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-[#DCE3EE] bg-white text-[#1E3A5F] font-semibold transition hover:bg-[#F1F5F9] active:scale-[0.98] cursor-pointer ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-xs'
+        className={`inline-flex items-center gap-1.5 rounded-lg border border-[#C4C6CF] bg-white text-[#0F2544] font-semibold transition-colors duration-150 hover:bg-[#F2F4F6] cursor-pointer ${
+          compact ? 'px-2.5 py-1.5 text-[12px]' : 'px-3 py-2 text-[12px]'
         }`}
         title={t.exportCsvTitle}
       >
@@ -51,8 +51,8 @@ export default function ExportBar({ section, exportPayload, compact = false }) {
         type="button"
         onClick={handlePdf}
         disabled={pdfBusy}
-        className={`inline-flex items-center gap-1.5 rounded-lg bg-[#0F2342] text-white font-semibold transition hover:bg-[#17345E] active:scale-[0.98] disabled:opacity-60 cursor-pointer ${
-          compact ? 'px-2.5 py-1.5 text-xs' : 'px-3 py-2 text-xs'
+        className={`inline-flex items-center gap-1.5 rounded-lg bg-[#0F2544] text-white font-semibold transition-colors duration-150 hover:bg-[#001028] disabled:opacity-60 cursor-pointer ${
+          compact ? 'px-2.5 py-1.5 text-[12px]' : 'px-3 py-2 text-[12px]'
         }`}
         title={t.exportPdfTitle}
       >
