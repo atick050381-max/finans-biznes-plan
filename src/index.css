@@ -53,3 +53,29 @@
 .fin-scroll::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
+
+@keyframes fin-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.fin-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: fin-marquee 42s linear infinite;
+}
+
+.fin-marquee-wrap:hover .fin-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fin-marquee-track {
+    animation: none;
+  }
+}
+

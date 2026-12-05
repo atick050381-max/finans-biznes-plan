@@ -16,14 +16,19 @@ import {
   Check,
   Loader2,
   BookmarkPlus,
+  Newspaper,
+  Phone,
 } from 'lucide-react'
 import DashboardTab from './components/DashboardTab'
 import BusinessPlanTab from './components/BusinessPlanTab'
 import BalanceSheetTab from './components/BalanceSheetTab'
 import CreditCalculatorTab from './components/CreditCalculatorTab'
+import NewsHubTab from './components/NewsHubTab'
+import NewsTicker from './components/NewsTicker'
 import AuthModal from './components/AuthModal'
 import ProjectsModal from './components/ProjectsModal'
 import LanguageSwitcher from './components/LanguageSwitcher'
+import { CONTACT_PHONE_DISPLAY, CONTACT_PHONE_HREF } from './data/businessHubData'
 import { useI18n } from './i18n'
 import {
   calculateBalanceSheet,
@@ -86,6 +91,7 @@ const TAB_DEFS = [
   { id: 'business', icon: TrendingUp },
   { id: 'balance', icon: Scale },
   { id: 'loan', icon: CreditCard },
+  { id: 'news', icon: Newspaper },
 ]
 
 export default function App() {
@@ -599,6 +605,9 @@ export default function App() {
         </div>
       </header>
 
+      {/* Running News Ticker (Бегущая строка) */}
+      <NewsTicker onOpenNews={() => setState((prev) => ({ ...prev, activeTab: 'news' }))} />
+
       {/* Active Cloud Project Strip (when signed in) */}
       {user && (
         <div className="border-b border-[#E2E8F0] bg-white">
@@ -707,6 +716,8 @@ export default function App() {
             exportPayload={exportPayload}
           />
         )}
+
+        {state.activeTab === 'news' && <NewsHubTab />}
       </main>
 
       {/* Corporate Footer with API & Exchange Rate status */}
@@ -730,6 +741,14 @@ export default function App() {
               <Database className="h-3.5 w-3.5 text-[#0D9468]" />
               <span>{t.autoSaveOn}</span>
             </span>
+            <span className="hidden sm:inline text-[#CBD5E1]">|</span>
+            <a
+              href={CONTACT_PHONE_HREF}
+              className="inline-flex items-center gap-1.5 font-bold text-[#0F2342] transition hover:text-[#0D9468] tabular-nums"
+            >
+              <Phone className="h-3.5 w-3.5 text-[#0D9468]" />
+              <span>{CONTACT_PHONE_DISPLAY}</span>
+            </a>
           </div>
 
           <div className="flex items-center gap-2 tabular-nums">

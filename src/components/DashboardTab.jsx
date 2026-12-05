@@ -21,6 +21,8 @@ import {
 } from 'lucide-react'
 import ExportBar from './ExportBar'
 import BankRatesStrip from './BankRatesStrip'
+import AdBannerSlider from './AdBannerSlider'
+import CasesPartnersSection from './CasesPartnersSection'
 import { formatCompactMoney, formatMoney, formatPercent, formatRatio } from '../utils/finance'
 import { useI18n } from '../i18n'
 
@@ -89,6 +91,9 @@ export default function DashboardTab({
         canRefresh={canRefreshRates}
         onRefresh={onRefreshRates}
       />
+
+      {/* Advertising Web-Banner & Interactive Slider */}
+      <AdBannerSlider onOpenNews={() => onNavigate('news')} />
 
       {/* Consolidated KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -367,6 +372,9 @@ export default function DashboardTab({
           </div>
         </div>
       </section>
+
+      {/* Tax News Preview, Testimonials/Cases, Partner Logos & Contact */}
+      <CasesPartnersSection onOpenNews={() => onNavigate('news')} />
     </div>
   )
 }
